@@ -1,0 +1,49 @@
+{
+  "type": "module",
+  "scripts": {
+    "devbuild:css": "npx tailwindcss -i ./public/stylesheets/tailwind.css -o ./public/stylesheets/tailwind-built.css --watch",
+    "build:css": "npx tailwindcss -i ./public/stylesheets/tailwind.css -o ./public/stylesheets/tailwind-built.css",
+    "start": "node app.js",
+    "dev": "concurrently \"npm run devbuild:css\" \"nodemon app.js\"",
+    "test": "NODE_ENV=test node --experimental-vm-modules node_modules/.bin/jest --forceExit --coverage --silent",
+    "test:report": "NODE_ENV=test node --experimental-vm-modules node_modules/.bin/jest --testPathPattern=test/emergencyReport --forceExit --coverage --silent",
+    "test:integration": "NODE_ENV=test node --experimental-vm-modules node_modules/.bin/jest --testPathPattern=test/integration --forceExit --coverage --silent",
+    "analyze:integrity": "node scripts/analyze-conceptual-integrity.js",
+    "check:integrity": "bash scripts/check-conceptual-integrity.sh"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "bcrypt": "^5.1.1",
+    "bcryptjs": "^2.4.3",
+    "cookie": "^1.0.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "glob": "^10.3.10",
+    "gm": "^1.25.1",
+    "http": "^0.0.1-security",
+    "jest": "^29.7.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.6",
+    "multer": "^1.4.5-lts.2",
+    "node": "^18.20.6",
+    "nodemailer": "^6.10.0",
+    "socket.io": "^4.8.1",
+    "superagent": "^10.2.0",
+    "supertest": "^7.0.0",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "yarn": "^1.22.22"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.2",
+    "jest": "^29.7.0",
+    "jest-worker": "^29.7.0",
+    "mongodb-memory-server": "^10.1.4",
+    "nodemon": "^3.1.9",
+    "postcss": "^8.5.1",
+    "tailwindcss": "^3.4.17"
+  }
+}

@@ -1,0 +1,11 @@
+# Exclude EJS templates
+**/*.ejs
+
+# Exclude conceptual integrity scripts
+scripts/analyze-conceptual-integrity.js
+scripts/generate-integrity-dashboard.js
+scripts/check-conceptual-integrity.sh
+
+# Exclude conceptual integrity metrics and reports
+docs/architecture/metrics/**
+temp/integrity-reports/** 

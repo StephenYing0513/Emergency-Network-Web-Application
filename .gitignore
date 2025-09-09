@@ -1,0 +1,29 @@
+# Node.js dependencies
+node_modules/
+
+# Tailwind build file
+public/stylesheets/tailwind-built.css
+
+# Environment variables
+.env
+
+jsconfig.json
+exported_code.txt
+exported_code/
+middleware/
+public/javascripts/d.js
+chat_files.txt
+coverage/
+public/uploads/
+docs/architecture/metrics/
+
+# Conceptual Integrity Reports
+docs/architecture/metrics/*.html
+docs/architecture/metrics/*.json
+docs/architecture/metrics/*.md
+
+# Keep metrics directory but ignore contents
+!docs/architecture/metrics/.gitkeep
+
+# Temporary files
+/temp

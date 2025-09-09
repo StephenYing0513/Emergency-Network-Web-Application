@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Safe Spot System</title>
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.10.0/mapbox-gl.css" rel="stylesheet">
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.10.0/mapbox-gl.js"></script>
+  <link rel="stylesheet" href="/stylesheets/tailwind-built.css">
+  <style>
+    /* Only keeping essential non-Tailwind styles */
+    .user-marker {
+      width: 20px;
+      height: 20px;
+      background-color: #0074D9;
+      border: 2px solid white;
+      border-radius: 50%;
+    }
+    .marker {
+      background-image: url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2238%22%20height%3D%2238%22%20viewBox%3D%220%200%2038%2038%22%3E%3Cpath%20fill%3D%22%234B69FA%22%20d%3D%22M19%200C8.5%200%200%208.5%200%2019c0%2010.5%208.5%2019%2019%2019s19-8.5%2019-19C38%208.5%2029.5%200%2019%200zm0%2034.3c-8.4%200-15.3-6.9-15.3-15.3S10.6%203.7%2019%203.7%2034.3%2010.6%2034.3%2019%2027.4%2034.3%2019%2034.3z%22%2F%3E%3Cpath%20fill%3D%22%234B69FA%22%20d%3D%22M19%209.5c-5.2%200-9.5%204.3-9.5%209.5s4.3%209.5%209.5%209.5%209.5-4.3%209.5-9.5-4.3-9.5-9.5-9.5zm0%2017c-4.1%200-7.5-3.4-7.5-7.5s3.4-7.5%207.5-7.5%207.5%203.4%207.5%207.5-3.4%207.5-7.5%207.5z%22%2F%3E%3C%2Fsvg%3E');
+      background-size: cover;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+    }
+    
+    #routePanel, #filterPanel, #navigationPanel {
+    max-height: 400px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    }
+  
+    #routeList {
+      flex-grow: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .route-item {
+      position: relative;
+      cursor: pointer;
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+    
+    /* Ensure selected state is visible */
+    .route-item.selected, .route-item.bg-indigo-50 {
+      background-color: #eef2ff !important;
+    }
+    
+    /* Make sure Go button has space and doesn't overlap */
+    .route-item .go-button {
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body class="m-0 p-0">
+  <!-- Header with back button -->
+  <div class="absolute top-0 w-full h-16 bg-white z-10 shadow-sm flex items-center justify-center">
+    <div class="flex items-center justify-between w-full px-4">
+      <!-- Back Button -->
+      <a href="/settings" class="text-gray-700 hover:text-black focus:outline-none transition-colors duration-150">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+      </a>
+
+      <!-- Title -->
+      <h1 class="text-2xl font-bold">Safe Spot System</h1>
+      
+      <!-- Filter Button -->
+      <button id="filterButton" class="text-gray-700 hover:text-black focus:outline-none transition-colors duration-150">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Map -->
+  <div id="map" class="absolute top-16 bottom-16 w-full"></div>
+  
+  <!-- Filter Panel (hidden by default) -->
+  <div id="filterPanel" class="hidden absolute bottom-16 left-0 right-0 bg-white z-20 shadow-lg rounded-t-lg p-4 flex flex-col" style="max-height: 400px; overflow-y: auto;">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="font-bold text-lg">Filter Safe Spots</h3>
+      <button id="closeFilterPanel" class="text-gray-500 hover:text-gray-700">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <form id="filterForm" class="overflow-y-auto">
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Max Distance (miles):</label>
+        <input type="range" id="maxDistance" min="1" max="15" value="6" class="w-full">
+        <div class="flex justify-between text-sm text-gray-500 mt-1">
+          <span>1 mile</span>
+          <span id="distanceValue">6 miles</span>
+          <span>15 miles</span>
+        </div>
+      </div>
+      <div class="space-y-2 mb-4">
+        <label class="flex items-center">
+          <input type="checkbox" id="hasAvailableCapacity" class="rounded text-indigo-600 focus:ring-indigo-500 h-5 w-5 mr-2">
+          <span>Has Available Capacity</span>
+        </label>
+        <label class="flex items-center">
+          <input type="checkbox" id="medicalSupport" class="rounded text-indigo-600 focus:ring-indigo-500 h-5 w-5 mr-2">
+          <span>Medical Support</span>
+        </label>
+        <label class="flex items-center">
+          <input type="checkbox" id="foodSupplies" class="rounded text-indigo-600 focus:ring-indigo-500 h-5 w-5 mr-2">
+          <span>Food Supplies</span>
+        </label>
+        <label class="flex items-center">
+          <input type="checkbox" id="waterSupplies" class="rounded text-indigo-600 focus:ring-indigo-500 h-5 w-5 mr-2">
+          <span>Water Supplies</span>
+        </label>
+        <label class="flex items-center">
+          <input type="checkbox" id="shelterBedding" class="rounded text-indigo-600 focus:ring-indigo-500 h-5 w-5 mr-2">
+          <span>Shelter/Bedding</span>
+        </label>
+      </div>
+      <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+        Apply Filters
+      </button>
+    </form>
+  </div>
+  
+  <!-- Route Panel (hidden by default) -->
+  <div id="routePanel" class="hidden absolute left-0 bottom-16 w-full bg-white z-20 shadow-lg overflow-hidden rounded-t-lg flex flex-col" style="max-height: 400px;">
+    <div class="flex justify-between items-center p-4 border-b">
+      <h3 class="font-bold text-lg">Safe Spots</h3>
+      <button id="closeRoutePanel" class="text-gray-500 hover:text-gray-700">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div id="routeList" class="overflow-y-auto"></div>
+  </div>
+
+  <!-- Navigation Panel with same structure -->
+  <div id="navigationPanel" class="hidden absolute left-0 bottom-16 w-full bg-white z-30 shadow-lg flex flex-col" style="max-height: 400px;">
+    <div class="flex justify-between items-center p-4 border-b">
+      <button id="backToRouteList" class="text-gray-700">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+      <h3 class="font-bold text-lg" id="navigationTitle">Route to Safe Spot</h3>
+      <div class="w-6"></div>
+    </div>
+    <div class="p-4 overflow-y-auto">
+      <div id="routeDetails" class="mb-4">
+        <!-- Route details will be inserted here -->
+      </div>
+      <button id="startNavigation" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+        Start Navigation
+      </button>
+    </div>
+  </div>
+  
+  <!-- Bottom Navigation -->
+  <div class="absolute bottom-0 w-full h-16 bg-white z-10 flex shadow-[0_-2px_4px_rgba(0,0,0,0.1)]">
+    <a href="/safeSpots" class="flex-1 flex justify-center items-center text-indigo-500">
+      <div class="flex flex-col items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-sm">Find Safe Spot</span>
+      </div>
+    </a>
+    <a href="/safe-spots/management" class="flex-1 flex justify-center items-center text-gray-800">
+      <div class="flex flex-col items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+        </svg>
+        <span class="text-sm">Manage Safe Spot</span>
+      </div>
+    </a>
+  </div>
+
+  <script>
+    // Make current username available to JS
+    window.currentUsername = "<%= currentUsername %>";
+  </script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/javascripts/alertSound.js"></script>
+  <script src="/javascripts/accountStatusHandler.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="/javascripts/findSafeSpot.js" type="module"></script>
+  <script src="/javascripts/logout.js"></script>
+</body>
+</html>

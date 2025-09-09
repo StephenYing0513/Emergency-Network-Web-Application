@@ -1,0 +1,10 @@
+component_depth: 1
+
+exclude:
+  - ".*\\.ejs$"
+  - "scripts/.*"
+  - "^scripts/.*$"
+  - "docs/architecture/.*"
+
+languages:
+  - name: "JavaScript"

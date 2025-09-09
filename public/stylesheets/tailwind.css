@@ -1,0 +1,23 @@
+/* 1. Include extra fonts */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap");
+
+
+/* 2. Include Tailwind’s base styles */
+@tailwind base;
+
+
+/* 3. Then components */
+@tailwind components;
+
+/* 4. Then utilities */
+@tailwind utilities;
+
+
+
+
+

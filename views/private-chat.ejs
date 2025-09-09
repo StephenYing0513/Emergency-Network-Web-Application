@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Private Chat with <%= targetUser %></title>
+  <link rel="stylesheet" href="/stylesheets/tailwind-built.css" />
+</head>
+
+<body class="bg-gray-100 text-gray-900">
+  <div class="max-w-3xl mx-auto px-3 sm:px-5 py-4 sm:py-6 flex flex-col h-screen">
+    
+    <div class="flex items-center justify-between mb-4 mt-1">
+
+      <!-- Back Button-->
+
+      <a href="<%= backLink || '/directory' %>" class="inline-block px-2 text-gray-700 hover:text-black focus:outline-none transition-colors duration-150">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+      </a>
+
+      <div class="flex items-end mb-1">
+        <h2 class="text-3xl font-bold text-gray-700">Chat with <%= targetUser %></h2>
+      </div>
+
+      <!-- Search button -->
+
+      <div>
+      <button id="searchToggle" class="px-2 text-gray-700 hover:text-gray-900 focus:outline-none mt-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+      </button>
+      </div>
+
+    </div>  
+
+    <!-- Search bar -->
+
+    <div id="searchBar" class="hidden transition-all duration-300 mb-3">
+        <div class="relative">
+        <input id="privateSearchInput" type="text" placeholder="Search messages..." class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none">
+        </div>
+    </div>
+
+    <!-- Messages container -->
+    <div class="bg-white rounded-lg shadow-md p-3 sm:p-4 flex-grow overflow-y-auto mb-3 sm:mb-4" id="messagesContainer">
+      <div id="private-chat-messages">
+        <% if (messages && messages.length > 0) { %>
+          <% messages.forEach(message => { 
+               const isCurrentUser = (message.sender === currentUser);
+               let statusTextColor = 'text-gray-500';
+
+               if (message.status === 'ok') {
+                 statusTextColor = 'text-green-500';
+               } else if (message.status === 'help') {
+                 statusTextColor = 'text-yellow-500';
+               } else if (message.status === 'emergency') {
+                 statusTextColor = 'text-red-500';
+               }
+          %>
+            <div class="flex flex-col <%= isCurrentUser ? 'items-end' : 'items-start' %> mb-6">
+              <div class="flex items-center mb-1 <%= isCurrentUser ? 'justify-end' : 'justify-start' %> w-full">
+                <span class="font-bold text-sm"><%= isCurrentUser ? 'Me' : message.sender %></span>
+                <span class="<%= statusTextColor %> text-xs font-medium ml-2"><%= message.status %></span>
+              </div>
+              <div class="max-w-xs sm:max-w-md px-3 sm:px-4 py-2 rounded-lg <%= isCurrentUser ? 'bg-indigo-500 text-white' : 'bg-gray-200 text-gray-800' %>">
+                <p class="break-words"><%= message.message %></p>
+              </div>
+              <div class="text-xs mt-1 text-gray-500">
+                <%= message.formattedDate || formatDate(message.date) %>
+              </div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <p id="no-messages-text" class="text-center text-gray-500">No messages yet. Start a conversation!</p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="flex space-x-2">
+      <input type="text" id="messageInput"
+             class="flex-grow border border-gray-300 rounded-md p-2 text-sm sm:text-base"
+             placeholder="Type your message (press Enter to send)..." />
+      <button id="postMessageBtn"
+              class="px-3 py-2 text-white bg-indigo-500 rounded-md hover:bg-indigo-600 text-sm sm:text-base">
+        Post
+      </button>
+    </div>
+  </div>
+
+  <!-- Hidden div (or any element) storing dynamic data -->
+  <div id="privateChatData"
+       data-chat-room-id="<%= chatRoomId %>"
+       data-current-user="<%= currentUser %>"
+       data-target-user="<%= targetUser %>">
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    window.currentUsername = "<%= currentUser %>";
+    </script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/javascripts/alertSound.js"></script>
+  <script src="/javascripts/accountStatusHandler.js"></script>
+  <script src="/javascripts/logout.js"></script>
+  <script src="/javascripts/handleLogout.js"></script>
+  <script type="module" src="/javascripts/private-chat.js"></script>   
+  <%- include('suspendOverlay') %>
+</body>
+</html>

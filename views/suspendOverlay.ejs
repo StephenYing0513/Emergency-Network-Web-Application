@@ -1,0 +1,19 @@
+<!-- views/suspendOverlay.ejs -->
+
+<!-- The hidden, full-page red overlay -->
+<div
+  id="systemBlockOverlay"
+  class="hidden fixed inset-0 bg-red-800 bg-opacity-90 text-white z-[9999]
+         flex flex-col items-center justify-center p-4"
+>
+  <h2 class="text-2xl font-bold mb-2">System Unavailable</h2>
+  <p id="systemBlockReason" class="text-lg mb-2">
+    Performance test in progress. Please wait...
+  </p>
+  <p id="systemBlockTime" class="text-base">Time left: ?s</p>
+</div>
+
+<!-- Socket.io client (it must be AFTER <script src="/socket.io/socket.io.js"></script> 
+     OR you can include it right here if you prefer) -->
+<script src="/socket.io/socket.io.js"></script>
+<script src="/javascripts/suspendOverlaySocket.js"></script>
